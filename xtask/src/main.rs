@@ -29,6 +29,7 @@ fn main() -> io::Result<()> {
     let suffix = env::consts::EXE_SUFFIX;
     for (dir, bin) in [
         (".", "zomb"),
+        (".", "editor"),
         ("components/psmux", "psmux"),
         ("components/broot", "broot"),
         ("components/alacritty", "alacritty"),
@@ -54,6 +55,9 @@ fn main() -> io::Result<()> {
     )?;
     for dir in ["assets", "configs"] {
         copy_dir(Path::new(dir), &out.join(dir))?;
+    }
+    for file in ["es.exe", "fze.cmd", "ranked.py"] {
+        fs::copy(Path::new("tools/fze").join(file), out.join(file))?;
     }
     if Path::new("vendor/bin").is_dir() {
         for name in ["micro", "lazygit", "fzf"] {

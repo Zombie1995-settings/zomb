@@ -22,6 +22,12 @@ verbs: [
         switch_terminal: false
     }
 
+    {
+        key: ctrl-o
+        apply_to: file
+        internal: open_stay
+    }
+
     # You should customize this standard opening of text files.
     # If you edit text files in your terminal (vi, emacs, helix, eg.), then
     #  you'll find it convenient to change the 'key' from 'ctrl-e' to 'enter'.
