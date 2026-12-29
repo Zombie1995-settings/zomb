@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>zomb</id>
+    <version>0.1.0</version>
+    <title>zomb</title>
+    <authors>Zombie1995</authors>
+    <owners>Zombie1995</owners>
+    <projectUrl>https://github.com/Zombie1995-settings/zomb</projectUrl>
+    <packageSourceUrl>https://github.com/Zombie1995-settings/zomb/tree/main/packaging/chocolatey</packageSourceUrl>
+    <projectSourceUrl>https://github.com/Zombie1995-settings/zomb</projectSourceUrl>
+    <licenseUrl>https://github.com/Zombie1995-settings/zomb/blob/main/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <docsUrl>https://github.com/Zombie1995-settings/zomb#readme</docsUrl>
+    <bugTrackerUrl>https://github.com/Zombie1995-settings/zomb/issues</bugTrackerUrl>
+    <tags>zomb terminal multiplexer alacritty psmux editor micro broot git windows</tags>
+    <summary>Windows terminal workspace with persistent tabs, a file browser and an editor.</summary>
+    <description>zomb combines Alacritty, psmux, broot, micro and lazygit in one keyboard-driven workspace. Switch between running programs in the side or bottom panel. Open a directory in a separate session from File Explorer.
+
+This x64 package installs for the Windows user running Chocolatey. Close zomb before upgrading or uninstalling. Start zomb from a new terminal or the Explorer context menu. The optional fze search command requires a running Everything index. A Nerd Font is recommended for icons. The release includes MinGit and Node.js. Bundled components have separate licenses in the release archive.</description>
+    <releaseNotes>https://github.com/Zombie1995-settings/zomb/releases/tag/v0.1.0</releaseNotes>
+  </metadata>
+  <files><file src="tools\*.ps1" target="tools" /></files>
+</package>
