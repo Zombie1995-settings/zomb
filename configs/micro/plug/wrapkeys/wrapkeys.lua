@@ -72,7 +72,7 @@ function formatDocument(bp)
         return true
     end
     local script = config.ConfigDir .. "/plug/wrapkeys/format.cjs"
-    local output, runErr = shell.ExecCommand("node", script, path, buf.AbsPath)
+    local output, runErr = shell.ExecCommand(config.ConfigDir .. "/../../node.exe", script, path, buf.AbsPath)
     system.Remove(path)
     if not runErr and output == "UNCHANGED" then return true end
     if runErr or output:sub(1, 3) ~= "OK\n" then

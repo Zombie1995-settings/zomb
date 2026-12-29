@@ -13,12 +13,11 @@
 | `plug\jscheck` | Проверка кода при сохранении и по команде |
 
 Для точной передачи цветов Dark Modern нужна переменная `MICRO_TRUECOLOR=1`.
-Файл `.psmux.conf` задаёт её для новых панелей psmux.
+Файл `configs/psmux.conf` задаёт её для новых панелей psmux.
 
 ## Проверка JavaScript и TypeScript
 
-Для проверки нужны Node.js и TypeScript. Плагин загружает TypeScript из
-`%APPDATA%\npm\node_modules\typescript`.
+Плагины используют node.exe из папки zomb. TypeScript, ESLint и Prettier находятся в js/node_modules рядом с ним.
 
 Сохрани файл. Плагин проверит синтаксис и подчеркнёт проблемный фрагмент.
 Красная отметка на поле означает ошибку. Жёлтая отметка означает предупреждение.
@@ -32,29 +31,8 @@
 Введи одну из команд и нажми Enter.
 
 - `jscheck` повторяет проверку сохранённого файла.
-- `jseslint` дополнительно запускает ESLint из зависимостей проекта.
+- `jseslint` дополнительно запускает ESLint из комплекта zomb.
   Используй эту команду только в доверенных проектах.
   ESLint может выполнять код из конфигурации проекта.
 
-## Подключение папки
-
-Создай одну ссылку типа Junction из `$HOME\.config\micro` на эту папку.
-Если ссылка уже ведёт сюда, пропусти этот шаг.
-
-1. Закрой micro.
-2. Если в профиле уже есть обычная папка `$HOME\.config\micro`, переименуй её, чтобы сохранить настройки.
-3. Открой PowerShell в папке с этим файлом и выполни команды.
-
-```powershell
-New-Item -ItemType Directory -Force -Path "$HOME\.config"
-New-Item -ItemType Junction -Path "$HOME\.config\micro" -Target $PWD.Path
-```
-
-## Проверка
-
-```powershell
-Get-Item -LiteralPath "$HOME\.config\micro" | Format-List LinkType, Target
-```
-
-Поле `LinkType` должно содержать `Junction`.
-Поле `Target` должно указывать на папку `micro` в репозитории.
+Лаунчер задаёт MICRO_CONFIG_HOME для этой папки. Создавать ссылки в профиле Windows не нужно.

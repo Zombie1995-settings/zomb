@@ -1,13 +1,12 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { createRequire } = require("node:module");
 
 const file = path.resolve(process.argv[2]);
 const dir = path.dirname(file);
 const clean = text => String(text).replace(/[\r\n\t]+/g, " ");
 
 async function check() {
-    const ts = require(path.join(process.env.APPDATA, "npm/node_modules/typescript"));
+    const ts = require(path.join(__dirname, "../../../../js/node_modules/typescript"));
     const text = ts.sys.readFile(file);
     if (text === undefined) throw new Error("Cannot read " + file);
     const lines = text.split(/\r\n?|\n/);
@@ -62,13 +61,7 @@ async function check() {
 
     // ESLint can execute project configuration. Run it only on explicit request.
     if (process.argv[3] === "eslint") {
-        const project = createRequire(file);
-        try {
-            project.resolve("eslint");
-        } catch {
-            throw new Error("ESLint is not installed in this project");
-        }
-        const { ESLint } = project("eslint");
+        const { ESLint } = require(path.join(__dirname, "../../../../js/node_modules/eslint"));
         const eslint = new ESLint({ cwd: dir });
         const [result] = await eslint.lintText(text, { filePath: file, warnIgnored: true });
         for (const m of result.messages) {

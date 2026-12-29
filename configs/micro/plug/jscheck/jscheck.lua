@@ -53,7 +53,7 @@ local function check(bp, mode)
     serial = serial + 1
     pending[path] = serial
     local script = config.ConfigDir .. "/plug/jscheck/check.cjs"
-    shell.JobSpawn("node", {script, path, mode}, nil, nil, finish, buf, path, serial, mode ~= "save")
+    shell.JobSpawn(config.ConfigDir .. "/../../node.exe", {script, path, mode}, nil, nil, finish, buf, path, serial, mode ~= "save")
 end
 
 function init()

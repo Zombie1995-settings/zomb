@@ -5,6 +5,25 @@ mod explorer;
 use std::{env, fs, io, process::Command};
 
 fn main() -> io::Result<()> {
+    let result = launch();
+    #[cfg(windows)]
+    if let Err(error) = &result {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR};
+        let message: Vec<_> = error.to_string().encode_utf16().chain([0]).collect();
+        // The GUI launcher has no console. Keep both strings alive until the dialog closes.
+        unsafe {
+            MessageBoxW(
+                std::ptr::null_mut(),
+                message.as_ptr(),
+                windows_sys::w!("zomb"),
+                MB_ICONERROR,
+            );
+        }
+    }
+    result
+}
+
+fn launch() -> io::Result<()> {
     if env::args_os().nth(1).as_deref() == Some("--version".as_ref()) {
         println!("zomb {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
@@ -37,17 +56,52 @@ fn main() -> io::Result<()> {
     let generated = runtime.join("alacritty.toml");
     fs::write(
         &generated,
-        template.replace("@BACKGROUND@", &image.to_string_lossy().replace('\\', "/")),
+        template
+            .replace(
+                "@PSMUX@",
+                &root.join("psmux.exe").to_string_lossy().replace('\\', "/"),
+            )
+            .replace("@BACKGROUND@", &image.to_string_lossy().replace('\\', "/")),
     )?;
-    let mut dirs = vec![root.to_owned()];
-    if let Some(local) = env::var_os("LOCALAPPDATA") {
-        dirs.push(std::path::PathBuf::from(local).join("Programs/micro"));
+    for file in [
+        "psmux.exe",
+        "tmux.exe",
+        "alacritty.exe",
+        "broot.exe",
+        "micro.exe",
+        "editor.exe",
+        "lazygit.exe",
+        "git/cmd/git.exe",
+        "node.exe",
+        "fze.exe",
+        "es.exe",
+        "fzf.exe",
+        "zomb-zip.exe",
+        "git/usr/bin/cp.exe",
+        "js/node_modules/prettier/package.json",
+        "js/node_modules/typescript/package.json",
+        "js/node_modules/eslint/package.json",
+    ] {
+        if !root.join(file).is_file() {
+            return Err(io::Error::new(
+                io::ErrorKind::NotFound,
+                format!("Missing bundled program: {file}"),
+            ));
+        }
     }
+    let mut dirs = vec![root.to_owned(), root.join("git/cmd")];
     dirs.extend(env::split_paths(&env::var_os("PATH").unwrap_or_default()));
     let path = env::join_paths(dirs).map_err(io::Error::other)?;
     let mut terminal = Command::new(root.join(format!("alacritty{}", env::consts::EXE_SUFFIX)));
     terminal
         .env("PATH", path)
+        .env("ZOMB_HOME", root)
+        .env("EDITOR", root.join("micro.exe"))
+        .env(
+            "SHELL",
+            env::var_os("COMSPEC").unwrap_or_else(|| "cmd.exe".into()),
+        )
+        .env_remove("GIT_EXEC_PATH")
         .env("PSMUX_CONFIG_FILE", config.join("psmux.conf"))
         .env("BROOT_CONFIG_DIR", config.join("broot"))
         .env("MICRO_CONFIG_HOME", config.join("micro"))

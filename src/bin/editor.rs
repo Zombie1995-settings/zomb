@@ -143,14 +143,10 @@ fn run() -> io::Result<()> {
         &project.dir.to_string_lossy(),
     ])?;
     // Start with an empty buffer so foldertabs can restore the project.
-    let status = Command::new(if micro.is_file() {
-        micro
-    } else {
-        PathBuf::from("micro.exe")
-    })
-    .arg("-config-dir")
-    .arg(root.join("configs/micro"))
-    .status()?;
+    let status = Command::new(micro)
+        .arg("-config-dir")
+        .arg(root.join("configs/micro"))
+        .status()?;
     if !status.success() {
         return Err(io::Error::other(format!("micro: {status}")));
     }

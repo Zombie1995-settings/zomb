@@ -3,3 +3,4 @@ target/
 /runtime/
 /vendor/bin/
 /build.log
+/tools/js/node_modules/

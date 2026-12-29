@@ -239,5 +239,5 @@ cursor = "#ffcc00"
 text = "#000000"
 
 [terminal.shell]
-program = "psmux.exe"
+program = "@PSMUX@"
 args = ["-L", "zomb", "new-session", "-A", "-s", "main"]
