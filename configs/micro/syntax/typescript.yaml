@@ -1,0 +1,9 @@
+filetype: typescript
+detect:
+    filename: '\.([cm]?ts|tsx)$'
+rules:
+    - identifier: '\b[a-zA-Z_$][a-zA-Z_$0-9]*\b'
+    - statement.declaration: '\b(abstract|asserts|declare|enum|implements|infer|interface|is|keyof|namespace|override|private|protected|public|readonly|satisfies|type|unique)\b'
+    - type: '\b(any|bigint|boolean|never|number|object|string|symbol|unknown)\b'
+    - preproc: '@[a-zA-Z_$][a-zA-Z_$0-9]*'
+    - include: ecmascript-common

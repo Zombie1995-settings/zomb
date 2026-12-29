@@ -1,0 +1,12 @@
+[submodule "components/micro"]
+	path = components/micro
+	url = https://github.com/Zombie1995-settings/micro.git
+[submodule "components/psmux"]
+	path = components/psmux
+	url = https://github.com/Zombie1995-settings/psmux.git
+[submodule "components/alacritty"]
+	path = components/alacritty
+	url = https://github.com/Zombie1995-settings/alacritty.git
+[submodule "components/broot"]
+	path = components/broot
+	url = https://github.com/Zombie1995-settings/broot.git

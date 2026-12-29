@@ -1,0 +1,7 @@
+filetype: javascript
+detect:
+    filename: '\.([cm]?js|jsx|es[5678]?)$'
+    header: '^#!.*/(env +)?node( |$)'
+rules:
+    - identifier: '\b[a-zA-Z_$][a-zA-Z_$0-9]*\b'
+    - include: ecmascript-common

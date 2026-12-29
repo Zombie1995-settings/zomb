@@ -1,0 +1,45 @@
+filetype: ecmascript-common
+rules:
+    - identifier.property: '\.[a-zA-Z_$][a-zA-Z_$0-9]*'
+    - identifier.function: '[a-zA-Z_$][a-zA-Z_$0-9]*\s*\('
+    - type: '\b[A-Z][a-zA-Z0-9_$]*\b'
+    - identifier.constant: '\b[A-Z][A-Z0-9_]+\b'
+    - statement: '\b(as|async|await|break|case|catch|continue|debugger|default|do|else|export|finally|for|from|if|import|in|of|return|switch|throw|try|while|with|yield)\b'
+    - statement.declaration: '\b(class|const|delete|extends|function|get|instanceof|let|new|set|static|super|this|typeof|var|void)\b'
+    - constant: '\b(true|false|null|undefined|NaN|Infinity)\b'
+    - constant.number: '\b(0[xX][a-fA-F0-9_]+|0[bB][01_]+|0[oO][0-7_]+|[0-9][0-9_]*(\.[0-9_]+)?([eE][+-]?[0-9_]+)?)n?\b'
+    - symbol.operator: '[-+/*=<>!~%?:&|^]+'
+    - symbol.brackets: '[()]'
+    - symbol.brackets.block: '[{}]'
+    - symbol.brackets.array: '[\[\]]'
+    - comment: '^#!.*$'
+    - comment:
+        start: '//'
+        end: '$'
+        rules:
+            - todo: '\b(TODO|FIXME|BUG|NOTE|HACK|XXX)\b'
+    - comment:
+        start: '/\*'
+        end: '\*/'
+        rules:
+            - todo: '\b(TODO|FIXME|BUG|NOTE|HACK|XXX)\b'
+            - identifier: '@[a-zA-Z]+'
+    - constant.string:
+        start: '"'
+        end: '"|$'
+        skip: '\\.'
+        rules:
+            - constant.specialChar: '\\.'
+    - constant.string:
+        start: "'"
+        end: "'|$"
+        skip: '\\.'
+        rules:
+            - constant.specialChar: '\\.'
+    - constant.string:
+        start: '\x60'
+        end: '\x60'
+        skip: '\\.'
+        rules:
+            - constant.specialChar: '\\.'
+            - identifier: '\$\{[^}]*\}'

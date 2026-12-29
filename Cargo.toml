@@ -1,0 +1,9 @@
+[package]
+name = "zomb"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+members = ["xtask"]
+exclude = ["components/psmux", "components/alacritty", "components/broot"]
+resolver = "2"

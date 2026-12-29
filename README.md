@@ -1,0 +1,112 @@
+# zomb
+
+zomb — терминальная среда для Windows. Она открывает Alacritty и подключается к сессии `main` на сервере psmux с именем `zomb`. Если сессии нет, psmux создаёт её. В одной рабочей области можно редактировать файлы, просматривать каталоги и работать с Git.
+
+## Быстрый старт
+
+Установите Git, Rust с Cargo и инструменты сборки MSVC с Windows SDK. Для значков установите шрифт CaskaydiaCove Nerd Font Mono. Текущий профиль использует Windows, cmd.exe и psmux. Сборки для Linux и macOS пока нет.
+
+```sh
+git clone --recurse-submodules https://github.com/Zombie1995-settings/zomb.git
+cd zomb
+```
+
+Если вы уже клонировали проект без модулей, выполните `git submodule update --init --recursive` из корня проекта.
+
+Поместите `micro.exe` и `lazygit.exe` в `vendor/bin`, чтобы включить их в сборку. Можно также добавить программы в PATH. Для команд поиска можно положить рядом `fzf.exe`. Git не хранит эти файлы. Инструкции по сборке micro приведены ниже.
+
+```sh
+cargo xtask dist
+dist/zomb/zomb.exe
+```
+
+Запускайте `zomb.exe` из папки с остальными файлами сборки. Лаунчер записывает конфигурацию Alacritty в `runtime` рядом с собой. Нужны права записи в эту папку.
+
+| Команда | Результат |
+| --- | --- |
+| `cargo xtask dist` | Сборка Release в `dist/zomb` |
+| `cargo xtask build` | Сборка Debug в той же папке |
+| `cargo xtask run` | Сборка Debug и запуск |
+
+Перед повторной сборкой сохраните работу и закройте процессы этой сборки. Windows может заблокировать замену запущенных файлов. Команда `run` заменяет Release на Debug. Сборка копирует настройки из [configs](configs) поверх файлов в `dist/zomb/configs`. Вносите постоянные изменения в исходные конфиги.
+
+## Панели и вкладки
+
+В каждом окне есть одна правая и одна нижняя панель. Каждая хранит свои вкладки. Например, откройте broot через **Ctrl+Shift+E**, затем нажмите **Ctrl+B**, отпустите клавиши и нажмите **i**. В той же панели откроется lazygit. Нажмите **Ctrl+Shift+E**, чтобы вернуться к работающему broot.
+
+| Клавиши | Действие |
+| --- | --- |
+| Ctrl+Shift+5 | Создать колонку с оболочкой |
+| Ctrl+Shift+E | Открыть broot справа |
+| Ctrl+J | Открыть cmd снизу |
+| Ctrl+B, затем i | Открыть lazygit справа |
+| Ctrl+B, затем u | Открыть lazygit снизу |
+| Ctrl+B, затем v | Создать колонку с micro |
+| Ctrl+E | Скрыть видимые панели. Если панели скрыты, передать клавиши активной программе |
+
+Повторное сочетание для активной программы в фокусе скрывает панель. Скрытие и смена вкладки сохраняют процессы. Закрытие вкладки завершает её процесс.
+
+### Свои команды
+
+В [configs/psmux.conf](configs/psmux.conf) задайте команду и привяжите её к клавишам. Используйте в имени латинские буквы, цифры, дефис и подчёркивание.
+
+```tmux
+set -g @program-history "git log --oneline"
+bind-key M-i pane-action side:history
+bind-key M-u pane-action bottom:history
+bind-key M-v pane-action split:history
+```
+
+После Ctrl+B нажмите Alt+I, Alt+U или Alt+V. Действия `side` и `bottom` выбирают вкладку по имени программы в соответствующей панели. Действие `split` всегда запускает новый процесс. Для прямого сочетания без префикса используйте `bind-key -n`. Часть клавиш преобразует [Alacritty](configs/alacritty.toml). Например, Ctrl+Shift+E передаётся как `C-M-S-F10`.
+
+## Исходники и сборка компонентов
+
+В [src](src) находится лаунчер. В [xtask](xtask) находится код сборки. Файл [.gitmodules](.gitmodules) задаёт адреса форков. Основной репозиторий фиксирует коммит каждого модуля.
+
+| Модуль | Назначение | Сборка |
+| --- | --- | --- |
+| [psmux](https://github.com/Zombie1995-settings/psmux) | Окна, панели, вкладки и горячие клавиши | Cargo. Копия psmux.exe доступна как tmux.exe |
+| [Alacritty](https://github.com/Zombie1995-settings/alacritty) | Окно терминала, фон и ввод | Cargo |
+| [broot](https://github.com/Zombie1995-settings/broot) | Дерево каталогов и открытие файлов в micro | Cargo |
+| [micro](https://github.com/Zombie1995-settings/micro) | Редактор с [настройками и плагинами](configs/micro) | Отдельная сборка Go или готовый файл |
+
+### Сборка micro из форка
+
+Установите Go. Создайте каталог `vendor/bin` в корне zomb. Выполните команды из корня проекта.
+
+```sh
+cd components/micro
+go generate ./runtime
+go build -trimpath -o ../../vendor/bin/micro.exe ./cmd/micro
+cd ../..
+cargo xtask dist
+```
+
+После обновления исходников micro повторите эти команды. Сам xtask только копирует готовый файл. При открытии файлов из broot приоритет имеет установленный редактор в `%LOCALAPPDATA%/Programs/micro`, если он есть.
+
+## Обновление и разработка
+
+Перед обновлением сохраните локальные изменения в каждом модуле. Проверьте состояние командой `git status` из корня.
+
+```sh
+git pull --ff-only
+git submodule sync --recursive
+git submodule update --init --recursive
+git submodule status
+```
+
+После обновления Git может оставить модуль в состоянии detached HEAD. Перед правками выберите рабочую ветку или создайте новую. Пример для psmux с новой веткой и новым коммитом приведён ниже.
+
+```sh
+git -C components/psmux switch -c my-panel-change
+# Измените файл и проверьте разницу.
+git -C components/psmux diff
+git -C components/psmux add src/pane_action.rs
+git -C components/psmux commit -m "Update panel actions"
+git -C components/psmux push -u origin my-panel-change
+git add components/psmux
+git commit -m "Update psmux revision"
+git push origin main
+```
+
+Сначала опубликуйте коммиты компонентов в их форках. Затем опубликуйте ссылку на них в zomb. Иначе у других пользователей не получится скачать зафиксированные версии.
