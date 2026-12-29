@@ -7,3 +7,5 @@ edition = "2021"
 members = ["xtask"]
 exclude = ["components/psmux", "components/alacritty", "components/broot"]
 resolver = "2"
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56"

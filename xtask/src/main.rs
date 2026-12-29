@@ -16,13 +16,15 @@ fn copy_dir(src: &Path, dst: &Path) -> io::Result<()> {
 
 fn main() -> io::Result<()> {
     let action = env::args().nth(1).unwrap_or_default();
-    if !matches!(action.as_str(), "build" | "run" | "dist") {
-        return Err(io::Error::other("Usage: cargo xtask build|run|dist"));
+    if !matches!(action.as_str(), "build" | "run" | "dist" | "install") {
+        return Err(io::Error::other(
+            "Usage: cargo xtask build|run|dist|install",
+        ));
     }
     env::set_current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap())?;
     let out = Path::new("dist/zomb");
     fs::create_dir_all(out)?;
-    let release = action == "dist";
+    let release = matches!(action.as_str(), "dist" | "install");
     let profile = if release { "release" } else { "debug" };
     let suffix = env::consts::EXE_SUFFIX;
     for (dir, bin) in [
@@ -60,6 +62,15 @@ fn main() -> io::Result<()> {
             if source.is_file() {
                 fs::copy(source, out.join(file))?;
             }
+        }
+    }
+    #[cfg(windows)]
+    if action == "install" {
+        let status = Command::new(out.join("zomb.exe"))
+            .arg("--install")
+            .status()?;
+        if !status.success() {
+            return Err(io::Error::other("Cannot register Explorer menus"));
         }
     }
     if action == "run" {
