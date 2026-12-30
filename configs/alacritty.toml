@@ -49,7 +49,7 @@ bindings = [
 
     # Control
     { key = 16, mods = "Control", mode = "~Vi|~Search", chars = "\u0011" }, # Q
-    { key = 17, mods = "Control", mode = "~Vi|~Search", chars = "\u0017" }, # W
+    { key = 17, mods = "Control", mode = "~Vi|~Search", chars = "\u001b[24;8~" }, # W
     { key = 18, mods = "Control", mode = "~Vi|~Search", chars = "\u0005" }, # E
     { key = 19, mods = "Control", mode = "~Vi|~Search", chars = "\u0012" }, # R
     { key = 20, mods = "Control", mode = "~Vi|~Search", chars = "\u0014" }, # T
