@@ -4,6 +4,22 @@ zomb — терминальная среда для Windows. Она открыв
 
 ## Быстрый старт
 
+### Установка через Chocolatey
+
+На Windows x64 с установленным Chocolatey выполните в PowerShell нужную команду.
+
+| Действие | Команда |
+| --- | --- |
+| Установить | `choco install zomb -y` |
+| Обновить | `choco upgrade zomb -y` |
+| Удалить | `choco uninstall zomb -y` |
+
+[Пакет zomb](https://community.chocolatey.org/packages/zomb) устанавливается для пользователя, который запускает Chocolatey. После установки откройте новое окно терминала и выполните `zomb`. Также можно открыть папку через пункт `zomb` в контекстном меню Проводника.
+
+Перед обновлением или удалением закройте zomb и завершите его сессии. При обновлении пакет сохраняет настройки. При удалении он переносит их в папку `%LOCALAPPDATA%\Programs\zomb\configs-<идентификатор>`.
+
+### Подготовка исходников
+
 Установите Git, Rust с Cargo и инструменты сборки MSVC с Windows SDK. Для значков установите шрифт CaskaydiaCove Nerd Font Mono. Текущий профиль использует Windows, cmd.exe и psmux. Сборки для Linux и macOS пока нет.
 
 ```sh
@@ -135,3 +151,52 @@ git push origin main
 ```
 
 Сначала опубликуйте коммиты компонентов в их форках. Затем опубликуйте ссылку на них в zomb. Иначе у других пользователей не получится скачать зафиксированные версии.
+
+## Публикация пакета в Chocolatey
+
+Выполняйте команды в PowerShell из корня проекта. Для публикации нужны права на пакет [zomb](https://community.chocolatey.org/packages/zomb) и API-ключ вашей учётной записи Chocolatey.
+
+### Подготовка релиза
+
+1. Выберите новую версию. В примере ниже используется `0.1.1`. Замените её на номер релиза.
+2. Обновите `[package].version` в [Cargo.toml](Cargo.toml). Подготовьте [автономную сборку Windows x64](#подготовка-автономной-сборки-windows-x64).
+3. Подготовьте ZIP-архив для публикации. Включите лицензии компонентов и `THIRD-PARTY.txt`. Поместите `zomb.exe` и остальные файлы сборки в корень архива. Сохраните архив в `dist/publish`.
+4. Опубликуйте [релиз на GitHub](https://github.com/Zombie1995-settings/zomb/releases) с тегом `v0.1.1`. Прикрепите к нему `zomb-0.1.1-windows-x64.zip`.
+5. Получите SHA-256 того же архива.
+
+```powershell
+$version = '0.1.1'
+$zip = "dist/publish/zomb-$version-windows-x64.zip"
+(Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
+```
+
+6. В [zomb.nuspec](packaging/chocolatey/zomb.nuspec) укажите версию без префикса `v` в `<version>`. Обновите ссылку на тег в `<releaseNotes>`.
+7. В [chocolateyinstall.ps1](packaging/chocolatey/tools/chocolateyinstall.ps1) укажите прямую ссылку на ZIP в `url64bit`. Обновите версию в теге и в имени файла. Скопируйте SHA-256 в `checksum64`.
+
+### Сборка и отправка
+
+При первой публикации на этом компьютере сохраните API-ключ для сервера Chocolatey. Пропустите этот шаг, если ключ уже настроен. Не добавляйте ключ в репозиторий.
+
+```powershell
+choco apikey add -s "https://push.chocolatey.org/" -k="YOUR_API_KEY"
+```
+
+В том же окне PowerShell соберите пакет. Отправляйте его только после успешной сборки.
+
+```powershell
+New-Item -ItemType Directory -Force -Path dist/publish | Out-Null
+choco pack packaging/chocolatey/zomb.nuspec --outputdirectory dist/publish
+if ($LASTEXITCODE -ne 0) { throw 'Не удалось собрать пакет zomb.' }
+choco push "dist/publish/zomb.$version.nupkg" --source https://push.chocolatey.org/
+```
+
+### Повторная отправка при модерации
+
+Проверьте почту и статус на [странице пакета](https://community.chocolatey.org/packages/zomb). Откройте нужную версию.
+
+- При статусе **Waiting for Maintainer to take corrective action** откройте журнал по ссылке из письма. Исправьте ошибку в пакете. Пока версия на модерации, сохраните её номер в `$version` и `<version>`. Повторите `choco pack` и `choco push`.
+- Если произошёл временный сбой сервера проверки, запросите повторную проверку в разделе Review на странице версии.
+- Для ответа модератору используйте **Add to Review Comments**. Модератор не получит ответ на письмо или комментарий в Gist.
+- После статуса **Approved** выпускайте изменения под новым номером версии.
+
+Подробнее см. [правила модерации Chocolatey](https://docs.chocolatey.org/en-us/community-repository/moderation/).

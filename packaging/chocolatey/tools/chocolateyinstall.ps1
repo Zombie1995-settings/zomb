@@ -36,8 +36,8 @@ if (Test-Path -LiteralPath $app) {
 try {
     Move-Item -LiteralPath $stage -Destination $app
     $exe = Join-Path $app 'zomb.exe'
-    $p = Start-Process -FilePath $exe -ArgumentList '--install' -WindowStyle Hidden -Wait -PassThru
-    if ($p.ExitCode -ne 0) { throw 'Cannot register the Explorer menu.' }
+    . (Join-Path $PSScriptRoot 'explorer.ps1')
+    Set-ZombExplorerMenu -Exe $exe
     Set-Content -LiteralPath (Join-Path $bin 'zomb.cmd') -Value '@start "" "%~dp0..\app\zomb.exe" %*' -Encoding ASCII
     Install-ChocolateyPath -PathToInstall $bin -PathType User
 } catch {
