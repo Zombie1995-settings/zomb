@@ -4,6 +4,7 @@ background_image_opacity = 0.10
 startup_mode = "Fullscreen"
 # dimensions = { columns = 120, lines = 35 }
 # position = { x = 480, y = 220 }
+title = "zomb"
 dynamic_title = false
 # This removes the title bar and the window borders.
 decorations = "None"
