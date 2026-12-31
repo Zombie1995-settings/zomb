@@ -10,7 +10,7 @@ exclude = ["components/psmux", "components/alacritty", "components/broot"]
 resolver = "2"
 [target.'cfg(windows)'.dependencies]
 winreg = "0.56"
-windows-sys = { version = "0.61", features = ["Win32_System_Console", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.61", features = ["Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
 [dependencies]
 zip = { version = "4", default-features = false, features = ["deflate"] }

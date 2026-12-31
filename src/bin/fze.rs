@@ -1,8 +1,9 @@
 use std::{
-    env,
+    env, fs,
     io::{self, Write},
     path::{Path, PathBuf},
     process::{Command, ExitCode, Stdio},
+    time::{SystemTime, UNIX_EPOCH},
 };
 
 const LIMIT: usize = 500;
@@ -13,13 +14,30 @@ fn search(es: &Path, filter: &str, query: &str, args: &[&str]) -> io::Result<Vec
     } else {
         format!("{filter}<{query}>")
     };
-    let result = Command::new(es).args(args).args(expr.split(' ')).output()?;
+    let timestamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(io::Error::other)?
+        .as_nanos();
+    let export = env::temp_dir().join(format!("zomb-fze-{}-{timestamp}.tsv", std::process::id()));
+    fs::File::create_new(&export)?;
+    // ES writes UTF-8 to the export file regardless of the console code page.
+    let result = Command::new(es)
+        .args(["-export-tsv"])
+        .arg(&export)
+        .args(["-no-header", "-no-folder-append-path-separator"])
+        .args(args)
+        .args(expr.split(' '))
+        .output();
+    let contents = fs::read_to_string(&export);
+    let cleanup = fs::remove_file(&export);
+    let result = result?;
     if !result.status.success() {
         return Err(io::Error::other(
             "Everything is unavailable. Start Everything and run fze again.",
         ));
     }
-    let text = String::from_utf8(result.stdout).map_err(io::Error::other)?;
+    let text = contents?;
+    cleanup?;
     Ok(text.lines().map(str::to_owned).collect())
 }
 
@@ -40,9 +58,9 @@ fn list(es: &Path) -> io::Result<()> {
         query,
         &["-run-count", "-no-digit-grouping"],
     )? {
-        if let Some((count, path)) = line.trim_start().split_once(char::is_whitespace) {
+        if let Some((path, count)) = line.rsplit_once('\t') {
             if let Ok(count) = count.parse::<u64>() {
-                ranked.push((std::cmp::Reverse(count), path.trim_start().to_owned()));
+                ranked.push((std::cmp::Reverse(count), path.to_owned()));
             }
         }
     }
@@ -146,24 +164,5 @@ fn run(root: PathBuf) -> io::Result<ExitCode> {
 
 fn main() -> io::Result<ExitCode> {
     let root = env::current_exe()?.parent().unwrap().to_owned();
-    #[cfg(windows)]
-    {
-        use windows_sys::Win32::System::Console::{GetConsoleOutputCP, SetConsoleOutputCP};
-        // ES uses the console code page for redirected output.
-        let old = unsafe { GetConsoleOutputCP() };
-        if old != 0 && old != 65001 {
-            unsafe {
-                SetConsoleOutputCP(65001);
-            }
-        }
-        let result = run(root);
-        if old != 0 && old != 65001 {
-            unsafe {
-                SetConsoleOutputCP(old);
-            }
-        }
-        result
-    }
-    #[cfg(not(windows))]
     run(root)
 }
